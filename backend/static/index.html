@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trip Draft</title>
+<style>
+:root{
+  --night:#0c2340; --blue:#1a4f8b; --blue-d:#0f3566; --sand:#f7f1e4; --sun:#f2994a;
+  --ink:#13233a; --ink2:#4b5a70; --bg:#f3f6fa; --card:#fff; --line:#d5dde9;
+  --amber:#7a4e00; --amber-bg:#fff1d0; --amber-line:#e0a524; --ok:#12683b; --ok-bg:#e1f4e8; --bad:#a21c1c; --coral:#c2410c;
+  --body:"Segoe UI",Tahoma,system-ui,-apple-system,Arial,sans-serif;
+  font-size:18px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:#fff;padding:.4rem .8rem;z-index:9}
+.shell{display:flex;flex-direction:column;height:100dvh}
+
+/* hero */
+header.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(100deg,var(--night) 0%,#12396b 55%,#2a6aa8 100%);padding:.85rem 1.4rem;min-height:92px;display:flex;align-items:center}
+header.hero .txt{position:relative;z-index:2;max-width:34rem}
+header.hero h1{margin:0;font-size:1.75rem;line-height:1.1;letter-spacing:-.01em;font-weight:800}
+header.hero h1 span{color:var(--sun)}
+header.hero p{margin:.25rem 0 0;font-size:.88rem;color:#d7e3f4}
+header.hero .scene{position:absolute;right:0;bottom:0;height:100%;width:min(56%,560px);z-index:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.ai{display:inline-block;margin-inline-start:.6rem;border:2px solid rgba(255,255,255,.85);border-radius:999px;padding:0 .6rem;font-size:.7rem;font-weight:800;letter-spacing:.08em;vertical-align:.25em}
+
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,7fr) minmax(310px,4fr);gap:1.1rem;padding:1.1rem 1.4rem}
+.panel{min-width:0;min-height:0;display:flex;flex-direction:column}
+.tabs{display:none}
+.sum{flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 28px rgba(12,35,64,.08)}
+
+/* summary */
+.sum{padding:1rem 1.2rem;display:grid;grid-template-columns:auto 1fr;gap:1.1rem 1.4rem;align-items:center}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .c b{font-size:1.65rem;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.ring .c span{font-size:.7rem;color:var(--ink2);line-height:1.2;margin-top:.15rem}
+.stats{min-width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.eyebrow{font-weight:800;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2)}
+.status{display:inline-flex;align-items:center;gap:.35rem;font-weight:800;padding:.1rem .8rem;border-radius:999px;border:2px solid;font-size:.9rem}
+.status.draft{color:var(--amber);background:var(--amber-bg);border-color:var(--amber-line)}
+.status.conf{color:var(--ok);background:var(--ok-bg);border-color:var(--ok)}
+.status.none{color:var(--ink2);background:#fff;border-color:var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0 .5rem}
+.stat{border-radius:14px;padding:.45rem .8rem;border:1.5px solid}
+.stat b{display:block;font-size:1.65rem;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{font-size:.76rem;display:block;line-height:1.2}
+.stat.ok{background:var(--ok-bg);border-color:#9fd5b3;color:var(--ok)}
+.stat.pr{background:var(--amber-bg);border-color:#f0cf86;color:var(--amber)}
+.legend{font-size:.76rem;color:var(--ink2);margin:0 0 .5rem}
+.tools{grid-column:1/-1;display:flex;gap:.5rem;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:.8rem}
+.btn{border:2px solid var(--blue);background:var(--blue);color:#fff;padding:.4rem 1.2rem;border-radius:999px;font-weight:700;min-height:44px}
+.btn:hover{background:var(--blue-d)}
+.btn.ghost{background:#fff;color:var(--blue-d)}.btn.ghost:hover{background:#e7eef9}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.tools .sp{flex:1}
+
+/* itinerary */
+#plan{flex:1;overflow:auto;padding:1.1rem .2rem 1rem}
+.day{margin:0 0 1.3rem}
+.day h2{margin:0 0 .6rem;display:flex;align-items:center;gap:.7rem;font-size:1rem}
+.day h2 span{background:var(--night);color:#fff;border-radius:999px;padding:.12rem .95rem;font-weight:800;font-size:.9rem}
+.day h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--line),transparent)}
+.it{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:.15rem .9rem;background:var(--card);border:2px dashed var(--amber-line);border-radius:18px;padding:.8rem .95rem;margin:0 0 .6rem;box-shadow:0 4px 14px rgba(12,35,64,.05)}
+.it.accepted{border:2px solid var(--ok);background:#f7fcf9}
+.tile{grid-row:1/3;width:52px;height:52px;border-radius:16px;display:grid;place-items:center}
+.tile svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.t-stay{background:#e4e8fb;color:#2c3a99}.t-meal{background:#ffe7d2;color:#9a4a07}.t-attraction{background:#d9f1ee;color:#0b6862}.t-transport{background:#e5e9ef;color:#3b4a5f}
+.it h3{margin:0;font-size:1.03rem;line-height:1.3}
+.price{font-weight:800;font-size:1.2rem;white-space:nowrap;text-align:end;font-variant-numeric:tabular-nums}
+.price small{display:block;font-weight:400;font-size:.72rem;color:var(--ink2)}
+.meta{font-size:.82rem;color:var(--ink2);display:flex;flex-wrap:wrap;gap:.25rem .6rem;align-items:center}
+.pill{font-size:.76rem;font-weight:800;padding:.05rem .65rem;border-radius:999px;border:1.5px solid}
+.pill.p{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
+.pill.a{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.tag{font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:6px;padding:0 .4rem}
+.src{font-size:.78rem;color:var(--ink2);margin-top:.15rem}
+.acts{grid-column:2/4;display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.25rem}
+.acts button{border:2px solid var(--blue);background:#fff;color:var(--blue-d);padding:.15rem .95rem;border-radius:999px;font-weight:700;font-size:.9rem;min-height:38px}
+.acts button:hover:not([disabled]){background:var(--blue);color:#fff}
+.acts button[disabled]{opacity:.4;cursor:not-allowed}
+.acts button.acc{background:var(--ok);border-color:var(--ok);color:#fff}
+.acts button.acc:hover:not([disabled]){background:#0d5530}
+.empty{padding:1.6rem;display:flex;gap:1.2rem;align-items:center;color:var(--ink2);border-style:dashed;border-width:2px}
+.empty svg{width:5rem;height:5rem;flex:none}
+.empty b{display:block;color:var(--ink);font-size:1.15rem;margin-bottom:.2rem}
+.foot{font-size:.8rem;color:var(--ink2);margin:.4rem 0 0}
+
+/* chat */
+.chat{overflow:hidden}
+.chat .head{display:flex;gap:.7rem;align-items:center;padding:.7rem 1rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#f4f8fd)}
+.av{width:2.4rem;height:2.4rem;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.85rem;flex:none}
+.chat .head b{display:block;line-height:1.2}
+.chat .head small{color:var(--ink2);font-size:.76rem;line-height:1.2;display:block}
+#log{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.65rem;background:#f8fafd}
+.m{max-width:92%;padding:.6rem .9rem;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m .who{display:block;font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.1rem;color:var(--ink2)}
+.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;border-end-start-radius:6px}
+.you{background:var(--blue);color:#fff;align-self:flex-end;border-end-end-radius:6px}
+.you .who{color:#cfe0f5}
+.prev{align-self:stretch;border:2px dashed var(--blue);border-radius:16px;padding:.7rem .9rem;background:#fff}
+.prev strong{font-size:.95rem}
+.prow{display:flex;align-items:center;gap:.6rem;font-weight:800;margin:.3rem 0;flex-wrap:wrap;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.arr{color:var(--coral)}
+.pl{font-size:.85rem;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;padding:.65rem 1rem .5rem;border-top:1px solid var(--line);background:#fff}
+.chips:empty{display:none}
+.chip{border:2px solid var(--blue);background:#fff;color:var(--blue-d);padding:.3rem .9rem;border-radius:999px;font-weight:700;min-height:40px}
+.chip:hover{background:var(--blue);color:#fff}.chip.alt{border-style:dashed}
+form.send{display:flex;gap:.5rem;padding:.65rem 1rem .9rem;background:#fff}
+form.send input{flex:1;min-width:0;font:inherit;padding:.5rem 1rem;border:2px solid var(--ink2);border-radius:999px;min-height:44px;color:var(--ink);background:#fff}
+
+@media (max-width:860px){
+  header.hero{min-height:80px;padding:.7rem 1rem}
+  header.hero h1{font-size:1.4rem}
+  header.hero p{font-size:.8rem}
+  header.hero .scene{opacity:.55;width:70%}
+  .app{grid-template-columns:1fr;padding:.7rem .7rem 3.8rem}
+  .panel{display:none}.panel.show{display:flex}
+  .tabs{display:flex;position:fixed;bottom:0;left:0;right:0;height:3.1rem;background:#fff;border-top:1px solid var(--line);z-index:5}
+  .tabs button{flex:1;border:0;background:none;font-weight:800;color:var(--ink2);border-top:5px solid transparent}
+  .tabs button[aria-pressed=true]{color:var(--blue-d);border-top-color:var(--blue)}
+  header.hero .scene{display:none}
+  .sum{grid-template-columns:auto 1fr;gap:.7rem 1rem;padding:.8rem .9rem}
+  .ring{width:96px;height:96px}
+  .ring .c b{font-size:1.3rem}
+  .two{grid-template-columns:1fr;gap:.4rem;margin:.4rem 0 .3rem}
+  .stat{padding:.25rem .7rem}.stat b{font-size:1.3rem;display:inline;margin-inline-end:.4rem}.stat span{display:inline}
+  .legend{display:none}
+  .it{grid-template-columns:44px minmax(0,1fr)}
+  .tile{width:44px;height:44px;border-radius:14px}
+  .price{grid-column:2;text-align:start}
+  .acts{grid-column:1/-1}
+}
+@media (max-height:700px){
+  .shell{height:auto;min-height:100dvh}
+  .panel{overflow:visible}
+  #log{flex:none;height:20rem}
+  #plan{flex:none;overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#t">Skip to message box</a>
+<div class="shell">
+<header class="hero">
+  <div class="txt"><h1>Trip <span>Draft</span><span class="ai" style="color:#fff">AI assistant</span></h1><p>Plan a budget trip in Egypt. You decide every step. Prices are fictional estimates: verify before booking.</p></div>
+  <svg class="scene" viewBox="0 0 560 92" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <circle cx="410" cy="48" r="30" fill="#f2994a" opacity=".95"/>
+    <path d="M250 92 L330 30 L410 92Z" fill="#0a2a52" opacity=".85"/>
+    <path d="M330 92 L400 40 L470 92Z" fill="#0d3366" opacity=".9"/>
+    <path d="M430 92 L480 56 L530 92Z" fill="#0a2a52" opacity=".85"/>
+    <path d="M0 78c40-6 70 6 110 0s70 6 110 0 70 6 110 0 70 6 110 0 70 6 120 0V92H0Z" fill="#5da4e3" opacity=".35"/>
+    <g fill="#fff" opacity=".92"><path d="M120 76 L120 40 L150 70Z"/><path d="M118 76H158L150 83H126Z" fill="#0a2a52"/></g>
+    <g fill="#fff" opacity=".7"><path d="M200 80 L200 56 L220 76Z"/><path d="M198 80H224L219 85H203Z" fill="#0a2a52"/></g>
+  </svg>
+</header>
+<main class="app">
+  <section class="panel plan show" id="planPanel" aria-label="Your plan">
+    <div class="card sum">
+      <div class="ring" id="meter" role="img" aria-label="Budget used">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs><pattern id="stripe" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e8b23a"/><rect width="4" height="8" fill="#f7dc9d"/></pattern></defs>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#e1e7f0" stroke-width="13"/>
+          <circle id="ringP" cx="60" cy="60" r="48" fill="none" stroke="url(#stripe)" stroke-width="13" stroke-dasharray="0 301.6"/>
+          <circle id="ringA" cx="60" cy="60" r="48" fill="none" stroke="#12683b" stroke-width="13" stroke-dasharray="0 301.6"/>
+        </svg>
+        <div class="c"><b id="left">-</b><span>EGP left</span></div>
+      </div>
+      <div class="stats">
+        <div class="row"><span class="eyebrow">Your plan</span><span id="status" class="status none">No plan yet</span></div>
+        <div class="two">
+          <div class="stat ok"><b id="acc">0</b><span>EGP accepted</span></div>
+          <div class="stat pr"><b id="prop">0</b><span>EGP proposed (not accepted yet)</span></div>
+        </div>
+        <p class="legend" id="of">Budget not set</p>
+      </div>
+      <div class="tools"><button class="btn ghost" id="undo" disabled>Undo</button><button class="btn ghost" id="redo" disabled>Redo</button><span class="sp"></span><button class="btn" id="fin" disabled>Finish</button></div>
+    </div>
+    <div id="plan"></div>
+  </section>
+  <section class="panel card chat" id="chatPanel" aria-label="Chat">
+    <div class="head"><div class="av" aria-hidden="true">TD</div><div><b>Trip Draft</b><small>AI assistant, not a person. Nothing is added until you accept it.</small></div></div>
+    <div id="log" tabindex="0" role="log" aria-live="polite" aria-label="Conversation"></div>
+    <div class="chips" id="chips"></div>
+    <form class="send" id="form"><label for="t" class="skip">Your message</label>
+      <input id="t" autocomplete="off" placeholder="e.g. 3 days in Alexandria 1800 EGP food and sea" dir="auto">
+      <button class="btn" type="submit">Send</button></form>
+  </section>
+</main>
+</div>
+<nav class="tabs" id="tabs" aria-label="Switch view"><button aria-pressed="true" data-p="planPanel" id="planTab">Plan</button><button aria-pressed="false" data-p="chatPanel">Chat</button></nav>
+<script>
+let sid=null,pend=null;
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const CIRC=301.6;
+const CMD={'Accept all':'accept_all','Undo':'undo','Redo':'redo','Finish':'finalize','Apply changes':'apply_pending','Keep old plan':'keep_old'};
+const ICONS={
+ stay:'<path d="M3 7v12"/><path d="M3 14h18v5"/><path d="M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5"/><circle cx="7" cy="11" r="1.7"/>',
+ meal:'<path d="M6 3v7a2 2 0 0 0 4 0V3"/><path d="M8 12v9"/><path d="M17 3c-2.2 1.8-2.6 6-.5 8H17v10"/>',
+ attraction:'<path d="M3 9l9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/>',
+ transport:'<rect x="4" y="3.5" width="16" height="13" rx="2.5"/><path d="M4 11h16"/><circle cx="8" cy="19.5" r="1.5"/><circle cx="16" cy="19.5" r="1.5"/>'};
+function bottom(){$('log').scrollTop=1e9}
+function say(t,who){const m=el('div','m '+who);m.appendChild(el('span','who',who==='bot'?'Trip Draft (AI)':'You'));const s=el('span',null,t);s.dir='auto';m.appendChild(s);$('log').appendChild(m);bottom()}
+function preview(p){const c=el('div','prev');c.appendChild(el('strong',null,'Preview: nothing has changed yet'));
+  const r=el('div','prow');r.appendChild(el('span',null,'Before '+p.before_total+' EGP'));r.appendChild(el('span','arr','\u2192'));r.appendChild(el('span',null,'After '+p.after_total+' EGP'));c.appendChild(r);
+  if(p.removed&&p.removed.length)c.appendChild(el('div','pl','Removed: '+p.removed.join(', ')));
+  if(p.added&&p.added.length)c.appendChild(el('div','pl','Added: '+p.added.join(', ')));
+  if(!(p.removed&&p.removed.length)&&!(p.added&&p.added.length))c.appendChild(el('div','pl','No items change.'));
+  $('log').appendChild(c);bottom()}
+function chip(t,f,alt){const b=el('button','chip'+(alt?' alt':''),t);b.type='button';b.onclick=f;$('chips').appendChild(b)}
+function btn(b){CMD[b]?act(CMD[b]):chat(b)}
+async function post(u,b){try{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0;return await r.json()}catch(e){return{reply:'I could not reach the server. Your plan on screen is unchanged. Please try again.',buttons:['Plan a trip']}}}
+function ring(a,p,total){const A=total>0?Math.min(1,a/total):0,P=total>0?Math.max(0,Math.min(1-A,p/total)):0;
+  $('ringA').setAttribute('stroke-dasharray',(A*CIRC)+' '+CIRC);
+  $('ringP').setAttribute('stroke-dasharray',(P*CIRC)+' '+CIRC);$('ringP').setAttribute('stroke-dashoffset',-(A*CIRC))}
+function empty(p){
+  const st=$('status');st.className='status none';st.textContent=p?p.label+' (empty)':'No plan yet';
+  const e=el('div','card empty');
+  e.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e7eef9"/><path d="M10 44c8 0 8-22 22-22s14 22 22 22" fill="none" stroke="#1a4f8b" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="11" cy="44" r="4.5" fill="#f2994a"/><path d="M50 20l4 9-9-4z" fill="#0c2340"/></svg>');
+  const d=el('div');d.appendChild(el('b',null,'Nothing here yet'));
+  d.appendChild(el('span',null,'Tell the chatbot a city, number of days, budget in EGP and what you like. Every suggestion will appear here as Proposed. Nothing is added until you accept it.'));
+  e.appendChild(d);$('plan').replaceChildren(e);
+  $('undo').disabled=!(p&&p.can_undo);$('redo').disabled=!(p&&p.can_redo);$('fin').disabled=true;
+  $('acc').textContent=0;$('prop').textContent=0;$('left').textContent='-';$('of').textContent='Budget not set';
+  ring(0,0,0);$('planTab').textContent='Plan'}
+function render(p){
+  if(!p||!p.items.length){empty(p);return}
+  const st=$('status');st.className='status '+(p.label==='Confirmed plan'?'conf':'draft');st.textContent=(p.label==='Confirmed plan'?'\u2714 ':'\u270E ')+p.label;
+  $('acc').textContent=p.accepted_egp;$('prop').textContent=p.proposed_egp;$('left').textContent=p.left_egp;
+  $('of').textContent='Budget: '+p.budget_egp+' EGP. Ring: green = accepted, striped = proposed.';
+  ring(p.accepted_egp,p.proposed_egp,p.budget_egp);
+  $('meter').setAttribute('aria-label','Budget: '+p.accepted_egp+' EGP accepted, '+p.proposed_egp+' EGP proposed, '+p.left_egp+' EGP left, of '+p.budget_egp+' EGP');
+  $('undo').disabled=!p.can_undo;$('redo').disabled=!p.can_redo;$('fin').disabled=false;$('planTab').textContent='Plan ('+p.items.length+')';
+  const root=document.createDocumentFragment(),days={};
+  p.items.forEach(i=>(days[i.day]=days[i.day]||[]).push(i));
+  Object.keys(days).sort((x,y)=>x-y).forEach(d=>{
+    const sec=el('section','day');const h=el('h2');h.appendChild(el('span',null,'Day '+d));sec.appendChild(h);
+    days[d].forEach(i=>{
+      const acc=i.status==='accepted';const c=el('article','it'+(acc?' accepted':''));
+      const tile=el('div','tile t-'+i.role);tile.setAttribute('aria-hidden','true');
+      tile.innerHTML='<svg viewBox="0 0 24 24">'+(ICONS[i.role]||'')+'</svg>';c.appendChild(tile);
+      const main=el('div');main.appendChild(el('h3',null,i.name));
+      const m1=el('div','meta');m1.appendChild(el('span','pill '+(acc?'a':'p'),acc?'\u2714 Accepted (locked)':'\u25CC Proposed'));
+      m1.appendChild(el('span','tag',i.role));m1.appendChild(el('span',null,i.area));main.appendChild(m1);
+      main.appendChild(el('div','src',i.why+' \u00B7 Source: '+i.source_tag+', verified '+i.last_verified+', confidence '+i.confidence));
+      c.appendChild(main);
+      const pr=el('div','price',i.line_total+' EGP');if(i.qty>1)pr.appendChild(el('small',null,i.qty+' nights \u00D7 '+i.price_egp));c.appendChild(pr);
+      const ac=el('div','acts');
+      [['Accept','accept'],['Remove','remove'],['Swap','swap_options']].forEach(([n,k])=>{
+        const b=el('button',k==='accept'&&!acc?'acc':null,n);b.type='button';b.setAttribute('aria-label',n+': '+i.name+', '+i.line_total+' EGP');
+        if(k==='accept'&&acc)b.disabled=true;
+        b.onclick=()=>{pend=i.item_id;act(k,{item_id:i.item_id})};ac.appendChild(b)});
+      c.appendChild(ac);sec.appendChild(c)});
+    root.appendChild(sec)});
+  root.appendChild(el('p','foot',p.note));$('plan').replaceChildren(root)}
+function show(r){
+  sid=r.session_id||sid;say(r.reply,'bot');
+  if(r.preview)preview(r.preview);
+  $('chips').innerHTML='';
+  (r.alternatives||[]).forEach(a=>chip(a.name+', '+a.price_egp+' EGP ('+(a.price_change_egp>=0?'+':'')+a.price_change_egp+')',()=>act('swap_apply',{item_id:pend,new_item_id:a.item_id}),true));
+  (r.buttons||[]).forEach(b=>chip(b,()=>btn(b)));
+  if(r.plan!==undefined&&r.plan!==null)render(r.plan);
+  else if(!$('plan').children.length)render(null)}
+async function chat(m){say(m,'you');show(await post('/chat',{message:m,session_id:sid}))}
+async function act(a,e={}){show(await post('/action',Object.assign({session_id:sid,action:a},e)))}
+$('form').onsubmit=ev=>{ev.preventDefault();const v=$('t').value.trim();if(v){$('t').value='';chat(v)}};
+$('undo').onclick=()=>act('undo');$('redo').onclick=()=>act('redo');$('fin').onclick=()=>act('finalize');
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  ['planPanel','chatPanel'].forEach(id=>$(id).classList.toggle('show',id===b.dataset.p))});
+render(null);chat('hello');
+</script>
+</body>
+</html>
