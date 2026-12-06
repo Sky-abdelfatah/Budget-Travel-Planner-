@@ -1,3 +1,4 @@
+
 # Trip Draft
 
 **Team: Just How It Works**
@@ -21,11 +22,11 @@ Trip Draft is a budget travel planner chatbot for Egyptian university students. 
 
 | Part | What it does |
 |---|---|
-| `static/index.html` | Chat page and plan panel. Status is written in words, not only colour. Works with keyboard and screen readers. |
-| `main.py` | FastAPI backend: `/chat`, `/action`, `/model`, `/health`, `/`. Holds the session state and the undo log. |
-| `planner.py` | Rule-based request parsing (English and Arabic) and the budget planner. Every item comes from the dataset. |
-| `data_loader.py` | Reads `trip_draft_dataset_excel_semicolon.csv` (200 items, 5 cities) and fixes its messy quoting. |
-| `llm.py` | Model call to the Gemini API from our own backend. |
+| `backend/static/index.html` | Chat page and plan panel. Status is written in words, not only colour. Works with keyboard and screen readers. |
+| `backend/main.py` | FastAPI backend: `/chat`, `/action`, `/model`, `/health`, `/`. Holds the session state and the undo log. |
+| `backend/planner.py` | Rule-based request parsing (English and Arabic) and the budget planner. Every item comes from the dataset. |
+| `backend/data_loader.py` | Reads `trip_draft_dataset_excel_semicolon.csv` (200 items, 5 cities) and fixes its messy quoting. |
+| `backend/llm.py` | Model call to the Gemini API from our own backend. |
 
 **The model writes the final reply text. The backend decides everything else:** the plan, the prices, the totals and the buttons.
 
@@ -39,27 +40,37 @@ Safeguards around the model:
 
 ## Run (Windows PowerShell)
 
-```
+Make sure Python 3.12 or later is installed.
+
+Run these commands from the project root:
+
+```powershell
+cd backend
+
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+
 pip install -r requirements.txt
+
 uvicorn main:app --reload
 ```
 
 Open http://127.0.0.1:8000/ for the chat page, or http://127.0.0.1:8000/docs for the API.
 
+**Important:** Run the application from the `backend` directory. The root-level `main.py` is an older Week 5 demo, not the final application.
+
 ### Turn on the model (optional)
 
 Without a key the chatbot works fully with rule-based replies. To let the model write the replies, create a key in [Google AI Studio](https://aistudio.google.com/apikey) and set it in the **same PowerShell window**, before starting the server:
 
-```
+```powershell
 $env:GEMINI_API_KEY="your-key"
 uvicorn main:app --reload
 ```
 
 The default model is `gemini-3.7-flash`. To use another one:
 
-```
+```powershell
 $env:GEMINI_MODEL="model-name"
 ```
 
@@ -69,7 +80,7 @@ Check http://127.0.0.1:8000/health: `llm_key_configured` should be `true`.
 
 ## Tests
 
-```
+```powershell
 pytest -q tests
 ```
 
@@ -77,21 +88,21 @@ Runs 40 tests: dataset loading (200 rows), grounding (every plan item is a datas
 
 ## Project layout
 
-```
-main.py
-planner.py
-data_loader.py
-llm.py
-requirements.txt
-trip_draft_dataset_excel_semicolon.csv
+```text
+backend/
+  main.py
+  planner.py
+  data_loader.py
+  llm.py
+  requirements.txt
+  trip_draft_dataset_excel_semicolon.csv
+  static/
+    index.html
+  tests/
+    conftest.py
+    cases_weeks_6_7.py
+    test_weeks_6_7.py
 README.md
-static/
-  index.html
-tests/
-  conftest.py
-  cases_weeks_6_7.py
-  test_weeks_6_7.py
-```
 
 ## Notes
 
